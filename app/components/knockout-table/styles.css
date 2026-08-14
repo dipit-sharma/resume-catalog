@@ -1,0 +1,99 @@
+:root {
+  --cell-width: 50px;
+}
+
+.App {
+  display: flex;
+  justify-content: center;
+  width: 100%;
+  gap: var(--cell-width);
+}
+
+.teams {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-around;
+  gap: 4px;
+}
+
+.cell {
+  width: var(--cell-width);
+  background: grey;
+  aspect-ratio: 1;
+  display: grid;
+  place-items: center;
+  position: relative;
+}
+
+.cell-label {
+  position: relative;
+  z-index: 1;
+}
+
+.right-connector {
+  width: var(--cell-width);
+  aspect-ratio: 1;
+  position: absolute;
+  top: calc(var(--cell-width) / 2);
+  left: calc(var(--cell-width) / 2);
+  border: 1px solid grey;
+  z-index: 0;
+  border-left: none;
+  border-radius: 5px;
+}
+
+.left-connector {
+  width: var(--cell-width);
+  aspect-ratio: 1;
+  position: absolute;
+  top: calc(var(--cell-width) / 2);
+  right: calc(var(--cell-width) / 2);
+  z-index: 0;
+  border-top: 1px solid grey;
+}
+
+.team-controls {
+  min-width: 140px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  align-items: flex-start;
+}
+
+.team-controls-title {
+  margin: 0;
+  color: grey;
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.team-controls-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.team-btn {
+  border: 1px solid grey;
+  background: transparent;
+  color: grey;
+  height: 30px;
+  min-width: 40px;
+  padding: 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 120ms ease-in-out;
+}
+
+.team-btn:hover {
+  background: rgba(128, 128, 128, 0.12);
+}
+
+.team-btn.active {
+  background: grey;
+  color: #fff;
+}
+ 
