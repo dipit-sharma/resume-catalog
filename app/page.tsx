@@ -9,6 +9,7 @@ import {
 import { PitchMap, PitchMapPreview } from "./components/formation/PitchMap";
 import KnockoutTable from "./components/knockout-table/KnockoutTable";
 import CarousalV2 from "./components/carousal-v2/CarousalV2";
+import { RoundNRound } from "./components/round-n-round/RoundNRound";
 
 type CatalogItem = {
   id: string;
@@ -19,6 +20,13 @@ type CatalogItem = {
 };
 
 const items: CatalogItem[] = [
+  {
+    id: "round-n-round",
+    title: "Round N Round",
+    summary: "A circular icons UX",
+    Preview: RoundNRound,
+    Full: RoundNRound,
+  },
   {
     id: "pitch-map",
     title: "Pitch Map",
@@ -64,9 +72,9 @@ export default function Page() {
         </h1>
         <p className="max-w-2xl text-sm leading-7">
           Below are some of the UI components that I have built and used in my 3
-          years of experience <b>(no AI was used while building these components)</b>.
-          You can click on any of the cards to see a live preview of the
-          component.
+          years of experience{" "}
+          <b>(no AI was used while building these components)</b>. You can click
+          on any of the cards to see a live preview of the component.
         </p>
       </header>
 
