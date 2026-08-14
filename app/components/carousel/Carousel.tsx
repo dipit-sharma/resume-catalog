@@ -1,9 +1,10 @@
 import React, { CSSProperties } from "react";
-import { useRef, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import "./Carousel.css";
 
-const N = 99;
+const MIN_CARD_COUNT = 3;
+const MAX_CARD_COUNT = 99;
 const SCALE_FACTOR = 0.75;
 const APECT_RATIO = 1.6;
 const WIDTH = 500;
@@ -16,21 +17,34 @@ type TImageArray = {
   color: string;
 };
 
+const normalizeCardCount = (value: number) => {
+  if (!Number.isFinite(value)) return MIN_CARD_COUNT;
+
+  const bounded = Math.min(MAX_CARD_COUNT, Math.max(MIN_CARD_COUNT, value));
+  return bounded % 2 === 0 ? bounded - 1 : bounded;
+};
+
+const buildImageArray = (count: number): TImageArray[] =>
+  Array.from({ length: count }, (_, index) => ({
+    id: index,
+    color: COLORS[index % COLORS.length],
+  }));
+
 export const SlideshowCards = ({ style = {} }: { style?: CSSProperties }) => {
-  const clampedNumber = Math.min(N, 7);
+  const [cardCount, setCardCount] = useState<number>(() =>
+    normalizeCardCount(7),
+  );
 
-  const [imageArray, setImageArray] = useState<TImageArray[]>(() => {
-    const arr: TImageArray[] = [];
-    for (let i = 0; i < clampedNumber; i++) {
-      arr.push({
-        id: i,
-        color: COLORS[i % COLORS.length],
-      });
-    }
-    return arr;
-  });
+  const [imageArray, setImageArray] = useState<TImageArray[]>(() =>
+    buildImageArray(cardCount),
+  );
 
-  const idNumber = useRef(clampedNumber);
+  const idNumber = useRef(cardCount);
+
+  useEffect(() => {
+    setImageArray(buildImageArray(cardCount));
+    idNumber.current = cardCount;
+  }, [cardCount]);
 
   const getCircularIndex = (i: number, total: number) => {
     const mid = parseInt(String(total / 2));
@@ -58,20 +72,18 @@ export const SlideshowCards = ({ style = {} }: { style?: CSSProperties }) => {
 
   const leftClickHandler = () => {
     setImageArray((prev) => {
-      prev.shift();
+      if (prev.length === 0) return prev;
+
+      const next = [...prev];
+      const item = next.shift();
+      if (!item) return prev;
+
       const newId = ++idNumber.current;
-      //   const clampedIndex = newId % items.length;
       return [
-        ...prev,
+        ...next,
         {
-          //   ...items[clampedIndex],
+          color: item.color,
           id: newId,
-          //   image: getImageURL({
-          //     item: items[clampedIndex],
-          //     isRequestedByBot: false,
-          //     deviceWidth: window.innerWidth,
-          //     tagName: TAG_NAME.BANNER,
-          //   }),
         },
       ];
     });
@@ -79,32 +91,90 @@ export const SlideshowCards = ({ style = {} }: { style?: CSSProperties }) => {
 
   const rightClickHandler = () => {
     setImageArray((prev) => {
-      prev.pop();
+      if (prev.length === 0) return prev;
+
+      const next = [...prev];
+      const item = next.pop();
+      if (!item) return prev;
+
       const newId = ++idNumber.current;
-      //   const clampedIndex = newId % items.length;
       return [
         {
-          //   ...items[clampedIndex],
+          color: item.color,
           id: newId,
-          //   image: getImageURL({
-          //     item: items[clampedIndex],
-          //     isRequestedByBot: false,
-          //     deviceWidth: window.innerWidth,
-          //     tagName: TAG_NAME.BANNER,
-          //   }),
         },
-        ...prev,
+        ...next,
       ];
     });
   };
 
+  const adjustCardCount = (delta: number) => {
+    setCardCount((prev) => normalizeCardCount(prev + delta));
+  };
+
+  const handleCardCountInput = (value: string) => {
+    const nextValue = Number(value);
+
+    if (value === "") {
+      return;
+    }
+
+    if (!Number.isFinite(nextValue)) {
+      return;
+    }
+
+    setCardCount(normalizeCardCount(nextValue));
+  };
+
   return (
     <div style={{ ...style }}>
+      <div
+        style={{
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          gap: 8,
+          marginBottom: 12,
+        }}
+      >
+        <button
+          type="button"
+          onClick={() => adjustCardCount(-2)}
+          disabled={cardCount <= MIN_CARD_COUNT}
+          aria-label="Decrease card count"
+        >
+          −
+        </button>
+        <input
+          type="number"
+          min={MIN_CARD_COUNT}
+          max={MAX_CARD_COUNT}
+          step={2}
+          value={cardCount}
+          onChange={(event) => handleCardCountInput(event.target.value)}
+          style={{
+            width: 64,
+            textAlign: "center",
+            padding: "4px 6px",
+          }}
+          aria-label="Card count"
+        />
+        <button
+          type="button"
+          onClick={() => adjustCardCount(2)}
+          disabled={cardCount >= MAX_CARD_COUNT}
+          aria-label="Increase card count"
+        >
+          +
+        </button>
+      </div>
+
       <div className="slideshow-cards__container" style={{}}>
         <button
           className="slideshow-cards__arrow-btn slideshow-cards__arrow-btn--left"
           style={{}}
-          onClick={rightClickHandler}
+          onClick={leftClickHandler}
+          type="button"
         >
           {"‹"}
         </button>
@@ -118,11 +188,6 @@ export const SlideshowCards = ({ style = {} }: { style?: CSSProperties }) => {
             itemWidth -
             itemWidth /
               Math.pow(MARGIN_FACTOR, getCircularIndex(i, numberOfCards));
-
-          const scaleDownContent = Math.pow(
-            SCALE_FACTOR,
-            getCircularScale(i, numberOfCards),
-          );
 
           return (
             <div
@@ -148,37 +213,14 @@ export const SlideshowCards = ({ style = {} }: { style?: CSSProperties }) => {
                   borderRadius: "8px",
                 }}
               ></div>
-              {/* {getCircularScale(i, numberOfCards) === 0 && (
-                <div
-                  className="slideshow-cards__meta"
-                  style={{
-                    transform: `scale(${scaleDownContent})`,
-                  }}
-                >
-                  <div style={{ fontWeight: "bold", fontSize: "16px" }}>
-                    {resolveSlotValue(
-                      item,
-                      titleSlot,
-                      item.title || "Untitled",
-                    )}
-                  </div>
-                  <div style={{ ...descStyle }}>
-                    {resolveSlotValue(item, titleSlot, item.description || "")}
-                  </div>
-
-                  <div>
-                    <button style={{ ...playCtaStyle }}>{"▶ Play"}</button>
-                    <button style={{ ...moreCtaStyle }}>{"ⓘ More Info"}</button>
-                  </div>
-                </div>
-              )} */}
             </div>
           );
         })}
         <button
           className="slideshow-cards__arrow-btn slideshow-cards__arrow-btn--right"
           style={{}}
-          onClick={leftClickHandler}
+          onClick={rightClickHandler}
+          type="button"
         >
           {"›"}
         </button>
@@ -188,5 +230,5 @@ export const SlideshowCards = ({ style = {} }: { style?: CSSProperties }) => {
 };
 
 export const PreviewCarousal = () => {
-  return <SlideshowCards style={{ scale: 0.5}} />;
+  return <SlideshowCards style={{ scale: 0.5 }} />;
 };

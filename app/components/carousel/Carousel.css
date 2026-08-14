@@ -19,12 +19,14 @@
   right: 0;
 }
 
-
 .slideshow-cards__item {
   background-repeat: no-repeat;
   background-size: cover;
   background-position: center;
-  transition: transform 1s, width 0.3s, height 0.3s;
+  transition:
+    transform 1s,
+    width 0.3s,
+    height 0.3s;
   display: flex;
   position: relative;
 }
