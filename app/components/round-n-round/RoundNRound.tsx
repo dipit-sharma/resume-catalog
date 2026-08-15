@@ -65,8 +65,11 @@ export const RoundNRound = () => {
   );
 
   const calculateCoordinatesWithOffset = (theta: number) => {
-    const x = radius * Math.cos(theta);
-    const y = radius * Math.sin(theta);
+    let x;
+    let y;
+    const offset = 50;
+    x = Math.cos(theta) * radius;
+    y = Math.sin(theta) * radius;
     return { x, y };
   };
 
@@ -76,10 +79,17 @@ export const RoundNRound = () => {
         <div
           className="circle"
           style={{
-            width: 2 * radius,
-            height: 2 * radius,
+            width: 2 * (radius + iconWidth / 2 + 8),
+            height: 2 * (radius + iconWidth / 2 + 8),
           }}
         >
+          <div
+            className="inner-circle"
+            style={{
+              width: 2 * (radius - iconWidth / 2 - 8),
+              height: 2 * (radius - iconWidth / 2 - 8),
+            }}
+          ></div>
           {iconArray.map((item, idx) => {
             const theta = ((2 * Math.PI) / iconArray.length) * idx;
             let { x, y } = calculateCoordinatesWithOffset(theta);
@@ -87,6 +97,7 @@ export const RoundNRound = () => {
               x *= 1.2;
               y *= 1.2;
             }
+            console.log(x, y, item);
             return (
               <div
                 key={item.id}

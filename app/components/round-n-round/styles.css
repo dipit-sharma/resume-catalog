@@ -9,7 +9,7 @@
 
 .circle {
   position: relative;
-  background: rgba(128, 128, 128, 0.1);
+  background: rgba(128, 128, 128, 0.5);
   border-radius: 100%;
 }
 
@@ -20,6 +20,14 @@
   inset: 0;
   margin: auto;
   transition: all 500ms;
+}
+
+.inner-circle {
+  position: absolute;
+  inset: 0;
+  margin: auto;
+  border-radius: 100%;
+  background: #0f0f0f;
 }
 
 .rnr-controls {
