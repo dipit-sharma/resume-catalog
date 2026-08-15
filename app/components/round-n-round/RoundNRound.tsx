@@ -53,16 +53,14 @@ const iconSet = [
 export const RoundNRound = () => {
   const [radius, setRadius] = useState(200);
   const [itemCount, setItemCount] = useState(4);
+  const [isHovered, setIsHovered] = useState<boolean | number>(false);
 
   const iconArray = useMemo(
     () =>
-      Array.from(
-        { length: Math.min(itemCount, iconSet.length) },
-        (_, index) => ({
-          id: index + 1,
-          src: iconSet[index % iconSet.length],
-        }),
-      ),
+      Array.from({ length: itemCount }, (_, index) => ({
+        id: index + 1,
+        src: iconSet[index % iconSet.length],
+      })),
     [itemCount],
   );
 
@@ -84,21 +82,26 @@ export const RoundNRound = () => {
         >
           {iconArray.map((item, idx) => {
             const theta = ((2 * Math.PI) / iconArray.length) * idx;
-            const { x, y } = calculateCoordinatesWithOffset(theta);
-
+            let { x, y } = calculateCoordinatesWithOffset(theta);
+            if (isHovered === item.id) {
+              x *= 1.2;
+              y *= 1.2;
+            }
             return (
               <div
-                key={item.i}
+                key={item.id}
                 style={{
                   width: iconWidth,
                   height: iconWidth,
                   transform: `translate(${x}px, ${y}px)`,
                 }}
                 className="rnr-icon"
+                onMouseEnter={() => setIsHovered(item.id)}
+                onMouseLeave={() => setIsHovered(false)}
               >
                 <img
                   src={item.src.src}
-                  alt={`Icon ${item}`}
+                  alt={`Icon ${item.id}`}
                   style={{
                     width: "100%",
                     height: "100%",

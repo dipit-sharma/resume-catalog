@@ -19,7 +19,7 @@
   position: absolute;
   inset: 0;
   margin: auto;
-  transition: all 1s;
+  transition: all 500ms;
 }
 
 .rnr-controls {
