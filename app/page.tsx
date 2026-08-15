@@ -10,6 +10,8 @@ import { PitchMap, PitchMapPreview } from "./components/formation/PitchMap";
 import KnockoutTable from "./components/knockout-table/KnockoutTable";
 import CarousalV2 from "./components/carousal-v2/CarousalV2";
 import { RoundNRound } from "./components/round-n-round/RoundNRound";
+import { ToastComponent } from "./components/toast/ToastComponent";
+import { ToastContoller } from "./components/toast/ToastController";
 
 type CatalogItem = {
   id: string;
@@ -19,46 +21,69 @@ type CatalogItem = {
   Full: ComponentType;
 };
 
-const items: CatalogItem[] = [
-  {
-    id: "round-n-round",
-    title: "Round N Round",
-    summary: "A circular icons UX",
-    Preview: RoundNRound,
-    Full: RoundNRound,
-  },
-  {
-    id: "pitch-map",
-    title: "Pitch Map",
-    summary: "Visual representation of team formations",
-    Preview: PitchMapPreview,
-    Full: PitchMap,
-  },
-  {
-    id: "carousel",
-    title: "Carousel",
-    summary: "Horizontal card scroller",
-    Preview: PreviewCarousal,
-    Full: SlideshowCards,
-  },
-  {
-    id: "knockout-table",
-    title: "Knockout Table",
-    summary: "Tournament bracket visualization",
-    Preview: KnockoutTable,
-    Full: KnockoutTable,
-  },
-  {
-    id: "carousal-2",
-    title: "Carousal V2",
-    summary: "Horizontal card scroller with stack effect",
-    Preview: CarousalV2,
-    Full: CarousalV2,
-  },
-];
+export type TToastItem = {
+  id: string;
+  message: string;
+  duration: number;
+};
+
+export const toastData = {
+  id: "toast-1",
+  message: "This is a toast message",
+  duration: 3000,
+};
+
+export const MAX_TOAST_STACK = 5;
 
 export default function Page() {
   const [activeId, setActiveId] = useState<string | null>(null);
+  const [taostQ, setToastQ] = useState<TToastItem[]>([]);
+
+  const items: CatalogItem[] = [
+    {
+      id: "round-n-round",
+      title: "Round N Round",
+      summary: "A circular icons UX",
+      Preview: RoundNRound,
+      Full: RoundNRound,
+    },
+    {
+      id: "pitch-map",
+      title: "Pitch Map",
+      summary: "Visual representation of team formations",
+      Preview: PitchMapPreview,
+      Full: PitchMap,
+    },
+    {
+      id: "carousel",
+      title: "Carousel",
+      summary: "Horizontal card scroller",
+      Preview: PreviewCarousal,
+      Full: SlideshowCards,
+    },
+    {
+      id: "knockout-table",
+      title: "Knockout Table",
+      summary: "Tournament bracket visualization",
+      Preview: KnockoutTable,
+      Full: KnockoutTable,
+    },
+    {
+      id: "carousal-2",
+      title: "Carousal V2",
+      summary: "Horizontal card scroller with stack effect",
+      Preview: CarousalV2,
+      Full: CarousalV2,
+    },
+    {
+      id: "toast-component",
+      title: "Stacked Toasts",
+      summary: "Stack toast mechanism using a queue",
+      Preview: ToastContoller,
+      Full: () => <ToastContoller setQueue={setToastQ} />,
+    },
+  ];
+
   const activeItem = items.find((item) => item.id === activeId) ?? null;
 
   return (
@@ -143,6 +168,8 @@ export default function Page() {
           </section>
         </div>
       )}
+
+      <ToastComponent queue={taostQ} setQueue={setToastQ} />
     </main>
   );
 }
