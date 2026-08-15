@@ -37,7 +37,10 @@ export default function CarousalV2() {
   };
 
   return (
-    <div className="carousal-app" style={{ backgroundColor: data[currentIndex] }}>
+    <div
+      className="carousal-app"
+      style={{ backgroundColor: data[currentIndex] }}
+    >
       <div className="meta-data">
         <p className="meta-title">Title and meta data for a movie</p>
         <div className="meta-actions">
@@ -82,7 +85,10 @@ const Stack = ({ index, prevIndex, length }) => {
             style={{
               background: item,
               scale: idx < index ? 0 : idx > index ? 0.5 : 1,
-              transform: idx > index ? `translateX(${(window.innerWidth/2) * 0.8}px)` : "",
+              transform:
+                idx > index
+                  ? `translateX(${typeof window !== "undefined" ? (window.innerWidth / 2) * 0.8 : 0}px)`
+                  : "",
               zIndex: idx === index ? length : length - idx,
               opacity: idx > index ? 0.5 : 1,
             }}
